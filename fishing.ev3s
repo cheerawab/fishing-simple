@@ -1,0 +1,43 @@
+# Fishing duel (simple version): two players, one fish at a time.
+# Turn your motor to lower the hook, press your touch sensor to catch.
+# P1: motor A + touch sensor 1.  P2: motor D + touch sensor 4.
+var s1 = 0
+var s2 = 0
+var fy = 60
+var y1 = 0
+var y2 = 0
+
+motor.A.reset()
+motor.D.reset()
+fy = random(20, 110)
+timer(1).reset()
+timer(2).reset()
+while timer(1) < 60:
+    y1 = min(max(motor.A.degrees / 3, 0), 120)
+    y2 = min(max(motor.D.degrees / 3, 0), 120)
+    if touch(1).pressed and abs(y1 - fy) < 10:
+        s1 = s1 + 1
+        fy = random(20, 110)
+        timer(2).reset()
+        sound.tone(880, 0.1, wait=False)
+    if touch(4).pressed and abs(y2 - fy) < 10:
+        s2 = s2 + 1
+        fy = random(20, 110)
+        timer(2).reset()
+        sound.tone(880, 0.1, wait=False)
+    if timer(2) > 3:
+        fy = random(20, 110)
+        timer(2).reset()
+    screen.clear()
+    screen.line(20, 0, 20, y1)
+    screen.circle(20, y1, 4)
+    screen.line(158, 0, 158, y2)
+    screen.circle(158, y2, 4)
+    screen.circle(89, fy, 6, fill=True)
+    screen.text(s1, 0, 0)
+    screen.text(s2, 160, 0)
+screen.clear()
+screen.text("P1 " + s1, 40, 40, font=2)
+screen.text("P2 " + s2, 40, 70, font=2)
+sound.tone(440, 1)
+wait 5
