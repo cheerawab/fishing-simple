@@ -2,7 +2,7 @@
 # 1. Turn your motor to lower or raise your hook.
 # 2. When the fish is at your hook, press your touch sensor: it bites.
 # 3. Reel it in: turn your motor back so the hook comes up to the top before the fish gets away.
-# Bigger fish are worth more points but get away sooner.
+# Big fish are worth 3 points but get away sooner (3 seconds, a small one 5 seconds).
 # P1: motor A + touch sensor 1 (hook on the left).  P2: motor D + touch sensor 4 (hook on the right).
 var s1 = 0
 var s2 = 0
@@ -14,6 +14,11 @@ var fd = 3
 var fp = 1
 var fh = 0
 var ft = 0
+
+image small_r = "21x10:0,2,7,9,3,2,7,9,3,5,2,10,1,2,1,5,2,10,1,2,1,47,2,13,1,5,2,13,1,2,7,9,3,2,7,9,3"
+image small_l = "21x10:3,9,7,2,3,9,7,2,1,2,1,10,2,5,1,2,1,10,2,47,1,13,2,5,1,13,2,5,3,9,7,2,3,9,7,2"
+image big_r = "42x20:0,4,14,18,6,4,14,18,6,4,14,18,6,4,14,18,6,10,4,20,2,4,2,10,4,20,2,4,2,10,4,20,2,4,2,10,4,20,2,4,2,178,4,26,2,10,4,26,2,10,4,26,2,10,4,26,2,4,14,18,6,4,14,18,6,4,14,18,6,4,14,18,6"
+image big_l = "42x20:6,18,14,4,6,18,14,4,6,18,14,4,6,18,14,4,2,4,2,20,4,10,2,4,2,20,4,10,2,4,2,20,4,10,2,4,2,20,4,178,2,26,4,10,2,26,4,10,2,26,4,10,2,26,4,10,6,18,14,4,6,18,14,4,6,18,14,4,6,18,14,4"
 
 motor.A.reset()
 motor.D.reset()
@@ -29,15 +34,15 @@ while timer(1) < 60:
             fd = 0 - fd
             fx = 89 - 29.6667 * fd
             fy = random(20, 110)
-            fp = random(1, 3)
+            fp = 1 + 2 * random(0, 1)
         # bite: the sensor is pressed and the fish is near the hook
         if touch(1).pressed and abs(fx - 30) < 20 and abs(fy - y1) < 20:
             fh = 1
-            ft = timer(1) + 7 - 2 * fp
+            ft = timer(1) + 6 - fp
             sound.tone(440, 0.1, wait=False)
         elif touch(4).pressed and abs(fx - 148) < 20 and abs(fy - y2) < 20:
             fh = 2
-            ft = timer(1) + 7 - 2 * fp
+            ft = timer(1) + 6 - fp
             sound.tone(440, 0.1, wait=False)
     elif fh == 1:
         # the fish is on the hook and comes with it; at the top it is yours
@@ -61,11 +66,20 @@ while timer(1) < 60:
         fh = 0
         fx = 999
     screen.clear()
+    screen.line(0, 8, 177, 8)
     screen.line(30, 0, 30, y1)
-    screen.circle(30, y1, 3)
+    screen.circle(30, y1 + 3, 3)
     screen.line(148, 0, 148, y2)
-    screen.circle(148, y2, 3)
-    screen.circle(fx, fy, 4 + 2 * fp, fill=True)
+    screen.circle(148, y2 + 3, 3)
+    if fp == 1:
+        if fd > 0:
+            screen.image(small_r, fx - 10, fy - 5)
+        else:
+            screen.image(small_l, fx - 10, fy - 5)
+    elif fd > 0:
+        screen.image(big_r, fx - 21, fy - 10)
+    else:
+        screen.image(big_l, fx - 21, fy - 10)
     screen.text(s1, 0, 0)
     screen.text(s2, 160, 0)
     wait 0.05
