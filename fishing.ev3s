@@ -1,14 +1,19 @@
-# Fishing duel (simple version): two players, two fish swimming across the sea.
-# Turn your motor to lower or raise your hook, press your touch sensor when a fish is at the hook.
+# Fishing duel (simple version): two players race for the same fish.
+# 1. Turn your motor to lower or raise your hook.
+# 2. When the fish is at your hook, press your touch sensor: it bites.
+# 3. Reel it in: turn your motor back so the hook comes up to the top before the fish gets away.
+# Bigger fish are worth more points but get away sooner.
 # P1: motor A + touch sensor 1 (hook on the left).  P2: motor D + touch sensor 4 (hook on the right).
 var s1 = 0
 var s2 = 0
-var ax = 0
-var ay = 40
-var bx = 178
-var by = 80
-var y1 = 0
-var y2 = 0
+var y1 = 10
+var y2 = 10
+var fx = 0
+var fy = 60
+var fd = 3
+var fp = 1
+var fh = 0
+var ft = 0
 
 motor.A.reset()
 motor.D.reset()
@@ -17,45 +22,50 @@ while timer(1) < 60:
     # hooks: 2 degrees of the motor = 1 pixel
     y1 = min(max(motor.A.degrees / 2, 10), 120)
     y2 = min(max(motor.D.degrees / 2, 10), 120)
-    # fish A swims to the right, fish B to the left
-    ax = ax + 3
-    bx = bx - 3
-    if ax > 178:
-        ax = 0
-        ay = random(20, 110)
-    if bx < 0:
-        bx = 178
-        by = random(20, 110)
-    # catching: the fish is at the hook (20 pixels) and the sensor is pressed
-    if touch(1).pressed:
-        if abs(ax - 30) < 20 and abs(ay - y1) < 20:
-            s1 = s1 + 1
-            ax = 0
-            ay = random(20, 110)
-            sound.tone(880, 0.1, wait=False)
-        if abs(bx - 30) < 20 and abs(by - y1) < 20:
-            s1 = s1 + 1
-            bx = 178
-            by = random(20, 110)
-            sound.tone(880, 0.1, wait=False)
-    if touch(4).pressed:
-        if abs(ax - 148) < 20 and abs(ay - y2) < 20:
-            s2 = s2 + 1
-            ax = 0
-            ay = random(20, 110)
-            sound.tone(880, 0.1, wait=False)
-        if abs(bx - 148) < 20 and abs(by - y2) < 20:
-            s2 = s2 + 1
-            bx = 178
-            by = random(20, 110)
-            sound.tone(880, 0.1, wait=False)
+    if fh == 0:
+        fx = fx + fd
+        # the fish has left the sea: the next one comes from the other side
+        if fx > 178 or fx < 0:
+            fd = 0 - fd
+            fx = 89 - 29.6667 * fd
+            fy = random(20, 110)
+            fp = random(1, 3)
+        # bite: the sensor is pressed and the fish is near the hook
+        if touch(1).pressed and abs(fx - 30) < 20 and abs(fy - y1) < 20:
+            fh = 1
+            ft = timer(1) + 7 - 2 * fp
+            sound.tone(440, 0.1, wait=False)
+        elif touch(4).pressed and abs(fx - 148) < 20 and abs(fy - y2) < 20:
+            fh = 2
+            ft = timer(1) + 7 - 2 * fp
+            sound.tone(440, 0.1, wait=False)
+    elif fh == 1:
+        # the fish is on the hook and comes with it; at the top it is yours
+        fx = 30
+        fy = y1
+        if y1 <= 12:
+            s1 = s1 + fp
+            sound.tone(880, 0.2, wait=False)
+            fh = 0
+            fx = 999
+    else:
+        fx = 148
+        fy = y2
+        if y2 <= 12:
+            s2 = s2 + fp
+            sound.tone(880, 0.2, wait=False)
+            fh = 0
+            fx = 999
+    if fh > 0 and timer(1) > ft:
+        sound.tone(200, 0.2, wait=False)
+        fh = 0
+        fx = 999
     screen.clear()
     screen.line(30, 0, 30, y1)
-    screen.circle(30, y1, 4)
+    screen.circle(30, y1, 3)
     screen.line(148, 0, 148, y2)
-    screen.circle(148, y2, 4)
-    screen.circle(ax, ay, 6, fill=True)
-    screen.circle(bx, by, 6, fill=True)
+    screen.circle(148, y2, 3)
+    screen.circle(fx, fy, 4 + 2 * fp, fill=True)
     screen.text(s1, 0, 0)
     screen.text(s2, 160, 0)
     wait 0.05
