@@ -1,41 +1,64 @@
-# Fishing duel (simple version): two players, one fish at a time.
-# Turn your motor to lower the hook, press your touch sensor to catch.
-# P1: motor A + touch sensor 1.  P2: motor D + touch sensor 4.
+# Fishing duel (simple version): two players, two fish swimming across the sea.
+# Turn your motor to lower or raise your hook, press your touch sensor when a fish is at the hook.
+# P1: motor A + touch sensor 1 (hook on the left).  P2: motor D + touch sensor 4 (hook on the right).
 var s1 = 0
 var s2 = 0
-var fy = 60
+var ax = 0
+var ay = 40
+var bx = 178
+var by = 80
 var y1 = 0
 var y2 = 0
 
 motor.A.reset()
 motor.D.reset()
-fy = random(20, 110)
 timer(1).reset()
-timer(2).reset()
 while timer(1) < 60:
-    y1 = min(max(motor.A.degrees / 3, 0), 120)
-    y2 = min(max(motor.D.degrees / 3, 0), 120)
-    if touch(1).pressed and abs(y1 - fy) < 10:
-        s1 = s1 + 1
-        fy = random(20, 110)
-        timer(2).reset()
-        sound.tone(880, 0.1, wait=False)
-    if touch(4).pressed and abs(y2 - fy) < 10:
-        s2 = s2 + 1
-        fy = random(20, 110)
-        timer(2).reset()
-        sound.tone(880, 0.1, wait=False)
-    if timer(2) > 3:
-        fy = random(20, 110)
-        timer(2).reset()
+    # hooks: 2 degrees of the motor = 1 pixel
+    y1 = min(max(motor.A.degrees / 2, 10), 120)
+    y2 = min(max(motor.D.degrees / 2, 10), 120)
+    # fish A swims to the right, fish B to the left
+    ax = ax + 3
+    bx = bx - 3
+    if ax > 178:
+        ax = 0
+        ay = random(20, 110)
+    if bx < 0:
+        bx = 178
+        by = random(20, 110)
+    # catching: the fish is at the hook (20 pixels) and the sensor is pressed
+    if touch(1).pressed:
+        if abs(ax - 30) < 20 and abs(ay - y1) < 20:
+            s1 = s1 + 1
+            ax = 0
+            ay = random(20, 110)
+            sound.tone(880, 0.1, wait=False)
+        if abs(bx - 30) < 20 and abs(by - y1) < 20:
+            s1 = s1 + 1
+            bx = 178
+            by = random(20, 110)
+            sound.tone(880, 0.1, wait=False)
+    if touch(4).pressed:
+        if abs(ax - 148) < 20 and abs(ay - y2) < 20:
+            s2 = s2 + 1
+            ax = 0
+            ay = random(20, 110)
+            sound.tone(880, 0.1, wait=False)
+        if abs(bx - 148) < 20 and abs(by - y2) < 20:
+            s2 = s2 + 1
+            bx = 178
+            by = random(20, 110)
+            sound.tone(880, 0.1, wait=False)
     screen.clear()
-    screen.line(20, 0, 20, y1)
-    screen.circle(20, y1, 4)
-    screen.line(158, 0, 158, y2)
-    screen.circle(158, y2, 4)
-    screen.circle(89, fy, 6, fill=True)
+    screen.line(30, 0, 30, y1)
+    screen.circle(30, y1, 4)
+    screen.line(148, 0, 148, y2)
+    screen.circle(148, y2, 4)
+    screen.circle(ax, ay, 6, fill=True)
+    screen.circle(bx, by, 6, fill=True)
     screen.text(s1, 0, 0)
     screen.text(s2, 160, 0)
+    wait 0.05
 screen.clear()
 screen.text("P1 " + s1, 40, 40, font=2)
 screen.text("P2 " + s2, 40, 70, font=2)
