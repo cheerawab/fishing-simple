@@ -57,14 +57,14 @@ while timer(1) < 60:
             fh = 1
             ft = timer(1) + 6 - fp
             sound.tone(440, 0.1, wait=False)
-            # 上鉤的手感：馬達反轉一下再轉回來（像魚在拉）
+            # 上鉤的手感：馬達反轉一下再轉回來
             motor.A.on_for_degrees(60, -30)
             motor.A.on_for_degrees(60, 30)
         elif touch(4).pressed and abs(fx - 148) < 20 and abs(fy - y2) < 20:
             fh = 2
             ft = timer(1) + 6 - fp
             sound.tone(440, 0.1, wait=False)
-            # 上鉤的手感：馬達反轉一下再轉回來（像魚在拉）
+            # 上鉤的手感：馬達反轉一下再轉回來
             motor.D.on_for_degrees(60, -30)
             motor.D.on_for_degrees(60, 30)
     elif fh == 1:
@@ -89,9 +89,9 @@ while timer(1) < 60:
         fh = 0
         fx = 999
     screen.clear()
-    # 水面用文字、魚鉤用畫板的圖片（魚鉤最下面那一格對準 y1、y2）
+    # 水面
     screen.text("~~~~~~~~~~~~~~~~~~~~~~~~~~~~", 0, 8)
-    # 釣魚線：只有這裡用畫線，從最上面拉到魚鉤
+    # 釣魚線
     screen.line(30, 0, 30, y1 - 7)
     screen.image(hook, 27, y1 - 7)
     screen.line(148, 0, 148, y2 - 7)
@@ -107,8 +107,8 @@ while timer(1) < 60:
         screen.image(big_l, fx - 21, fy - 10)
     screen.text(s1, 0, 0)
     screen.text(s2, 160, 0)
-    # 剩餘秒數（中間上方），用 ceil 讓最後一秒顯示 1、時間到才是 0
-    screen.text("T " + ceil(60 - timer(1)), 76, 0)
+    # 倒數
+    screen.text(ceil(60 - timer(1)), 76, 0)
     wait 0.05
 screen.clear()
 screen.text("P1 " + s1, 40, 40, font=2)
