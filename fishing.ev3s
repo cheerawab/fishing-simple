@@ -91,11 +91,9 @@ while timer(1) < 60:
             fh = 0
             fx = 999
     if fh > 0 and timer(1) > ft:
-        # 魚逃走：被拉的那顆馬達放開
-        if fh == 1:
-            motor.A.coast()
-        else:
-            motor.D.coast()
+        # 魚逃走：兩顆馬達都放開（放開不會影響沒被拉的那顆）
+        motor.A.coast()
+        motor.D.coast()
         sound.tone(200, 0.2, wait=False)
         fh = 0
         fx = 999
