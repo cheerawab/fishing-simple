@@ -85,7 +85,10 @@ while timer(1) < 60:
     screen.clear()
     # 水面用文字、魚鉤用畫板的圖片（魚鉤最下面那一格對準 y1、y2）
     screen.text("~~~~~~~~~~~~~~~~~~~~~~~~~~~~", 0, 8)
+    # 釣魚線：只有這裡用畫線，從最上面拉到魚鉤
+    screen.line(30, 0, 30, y1 - 7)
     screen.image(hook, 27, y1 - 7)
+    screen.line(148, 0, 148, y2 - 7)
     screen.image(hook, 145, y2 - 7)
     if fp == 1:
         if fd > 0:
