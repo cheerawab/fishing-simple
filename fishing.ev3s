@@ -57,16 +57,14 @@ while timer(1) < 60:
             fh = 1
             ft = timer(1) + 6 - fp
             sound.tone(440, 0.1, wait=False)
-            # 上鉤的手感：馬達反轉一下再轉回來
-            motor.A.on_for_seconds(-50, 0.15)
-            motor.A.on_for_seconds(50, 0.15)
+            # 魚上鉤：馬達一直往上勾的方向轉，把魚鉤往上拉
+            motor.A.on(-15)
         elif touch(4).pressed and abs(fx - 148) < 20 and abs(fy - y2) < 20:
             fh = 2
             ft = timer(1) + 6 - fp
             sound.tone(440, 0.1, wait=False)
-            # 上鉤的手感：馬達反轉一下再轉回來
-            motor.D.on_for_seconds(-50, 0.15)
-            motor.D.on_for_seconds(50, 0.15)
+            # 魚上鉤：馬達一直往上勾的方向轉，把魚鉤往上拉
+            motor.D.on(-15)
     elif fh == 1:
         # 釣到魚
         fx = 30
@@ -74,9 +72,7 @@ while timer(1) < 60:
         if y1 <= 12:
             s1 = s1 + fp
             sound.tone(880, 0.2, wait=False)
-            # 釣到魚：馬達反轉一下再轉回來
-            motor.A.on_for_seconds(-50, 0.15)
-            motor.A.on_for_seconds(50, 0.15)
+            motor.A.coast()
             fh = 0
             fx = 999
     else:
@@ -85,12 +81,15 @@ while timer(1) < 60:
         if y2 <= 12:
             s2 = s2 + fp
             sound.tone(880, 0.2, wait=False)
-            # 釣到魚：馬達反轉一下再轉回來
-            motor.D.on_for_seconds(-50, 0.15)
-            motor.D.on_for_seconds(50, 0.15)
+            motor.D.coast()
             fh = 0
             fx = 999
     if fh > 0 and timer(1) > ft:
+        # 魚逃走：被拉的那顆馬達放開
+        if fh == 1:
+            motor.A.coast()
+        else:
+            motor.D.coast()
         sound.tone(200, 0.2, wait=False)
         fh = 0
         fx = 999
