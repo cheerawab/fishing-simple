@@ -57,10 +57,16 @@ while timer(1) < 60:
             fh = 1
             ft = timer(1) + 6 - fp
             sound.tone(440, 0.1, wait=False)
+            # 上鉤的手感：馬達反轉一下再轉回來（像魚在拉）
+            motor.A.on_for_degrees(60, -30)
+            motor.A.on_for_degrees(60, 30)
         elif touch(4).pressed and abs(fx - 148) < 20 and abs(fy - y2) < 20:
             fh = 2
             ft = timer(1) + 6 - fp
             sound.tone(440, 0.1, wait=False)
+            # 上鉤的手感：馬達反轉一下再轉回來（像魚在拉）
+            motor.D.on_for_degrees(60, -30)
+            motor.D.on_for_degrees(60, 30)
     elif fh == 1:
         # 釣到魚
         fx = 30
