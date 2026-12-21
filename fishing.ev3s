@@ -98,6 +98,8 @@ while timer(1) < 60:
         screen.image(big_l, fx - 21, fy - 10)
     screen.text(s1, 0, 0)
     screen.text(s2, 160, 0)
+    # 剩餘秒數（中間上方），用 ceil 讓最後一秒顯示 1、時間到才是 0
+    screen.text("T " + ceil(60 - timer(1)), 76, 0)
     wait 0.05
 screen.clear()
 screen.text("P1 " + s1, 40, 40, font=2)
