@@ -1,15 +1,30 @@
-"""Writes fishing.ev3s: the pictures from art.py + the program below."""
+"""產生 fishing.ev3s：art.py 的圖片 + 下面的程式。"""
 import pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import art
 
 PROGRAM = '''
-# Fishing duel (simple version): two players race for the same fish.
-# 1. Turn your motor to lower or raise your hook.
-# 2. When the fish is at your hook, press your touch sensor: it bites.
-# 3. Reel it in: turn your motor back so the hook comes up to the top before the fish gets away.
-# Big fish are worth 3 points but get away sooner (3 seconds, a small one 5 seconds).
-# P1: motor A + touch sensor 1 (hook on the left).  P2: motor D + touch sensor 4 (hook on the right).
+# 釣魚對決（簡單版）：兩個人搶同一條魚。
+# 1. 轉動自己的馬達，讓魚鉤下降或上升。
+# 2. 魚游到自己的魚鉤旁邊時，按下觸碰感測器，魚就會上鉤。
+# 3. 上鉤後反方向轉馬達，把魚鉤拉回最上面；拉不到頂，魚就會逃走。
+# 大魚 3 分但 3 秒就逃走，小魚 1 分、有 5 秒。
+# 玩家 1：馬達 A + 觸碰感測器 1（魚鉤在左邊）。玩家 2：馬達 D + 觸碰感測器 4（魚鉤在右邊）。
+#
+# ==== 變數說明 ====
+# s1：玩家 1 的分數
+# s2：玩家 2 的分數
+# y1：玩家 1 魚鉤的高度（螢幕 y 座標，10 在最上面、120 在最下面）
+# y2：玩家 2 魚鉤的高度
+# fx：魚的 x 座標（魚的中心點）
+# fy：魚的 y 座標
+# fd：魚游的方向和速度（3 向右、-3 向左，每 0.05 秒移動 3 格）
+# fp：魚的分數（1 是小魚、3 是大魚）
+# fh：魚的狀態（0 在游、1 被玩家 1 釣住、2 被玩家 2 釣住）
+# ft：被釣住的魚逃走的時間點（計時器 1 的秒數）
+# ==== 圖片說明 ====
+# small_r、small_l：小魚，向右、向左
+# big_r、big_l：大魚，向右、向左
 var s1 = 0
 var s2 = 0
 var y1 = 10
@@ -25,18 +40,18 @@ motor.A.reset()
 motor.D.reset()
 timer(1).reset()
 while timer(1) < 60:
-    # hooks: 2 degrees of the motor = 1 pixel
+    # 魚鉤高度：馬達轉 2 度 = 1 個像素，限制在 10 到 120 之間
     y1 = min(max(motor.A.degrees / 2, 10), 120)
     y2 = min(max(motor.D.degrees / 2, 10), 120)
     if fh == 0:
         fx = fx + fd
-        # the fish has left the sea: the next one comes from the other side
+        # 魚游出畫面：換方向，從另一邊游進來，並隨機決定高度和大小
         if fx > 178 or fx < 0:
             fd = 0 - fd
             fx = 89 - 29.6667 * fd
             fy = random(20, 110)
             fp = 1 + 2 * random(0, 1)
-        # bite: the sensor is pressed and the fish is near the hook
+        # 上鉤：按下感測器，而且魚在魚鉤附近（20 像素內）
         if touch(1).pressed and abs(fx - 30) < 20 and abs(fy - y1) < 20:
             fh = 1
             ft = timer(1) + 6 - fp
@@ -46,7 +61,7 @@ while timer(1) < 60:
             ft = timer(1) + 6 - fp
             sound.tone(440, 0.1, wait=False)
     elif fh == 1:
-        # the fish is on the hook and comes with it; at the top it is yours
+        # 魚被釣住，跟著魚鉤移動；拉到最上面就得分
         fx = 30
         fy = y1
         if y1 <= 12:

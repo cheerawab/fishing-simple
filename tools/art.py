@@ -1,8 +1,8 @@
-"""Pictures of the game (drawn here as text, `#` = black) -> `image` lines of fishing.ev3s.
-The same pictures can be drawn in the EV3 Studio drawing pad; this just keeps them in the repo."""
+"""遊戲用的圖片（用文字畫，`#` = 黑色），轉成 fishing.ev3s 裡的 `image` 行。
+同樣的圖也可以用 EV3 Studio 的畫板畫；這裡只是把圖存在 repo 裡。"""
 
 def base_fish():
-    """21 x 5, head on the right: an oval body, a fan tail on the left, an eye."""
+    """21 x 5 的魚，頭在右邊：橢圓身體、左邊扇形尾巴、一隻眼睛。"""
     w, h = 21, 5
     cx, cy, rx, ry = 13.0, 2.0, 7.5, 2.6
     rows = []
@@ -22,14 +22,14 @@ BASE = base_fish()
 
 
 def scale(art, kx, ky):
-    """Bigger by whole numbers. Rows that stay equal are joined by the compiler (one rectangle),
-    so a big fish costs no more blocks than a small one."""
+    """用整數倍放大。相同的列會被編譯器合併成一個方塊，
+    所以大魚的積木數不會比小魚多。"""
     return ["".join(c * kx for c in row) for row in art for _ in range(ky)]
 
 
 SMALL = scale(BASE, 1, 2)
-# the big fish (3 points): twice as wide and four times as high as the base picture (rows that stay equal are joined, so
-# a big fish costs no more blocks than a small one)
+# 大魚（3 分）：寬是基本圖的 2 倍、高是 4 倍（相同的列會被合併，
+# 所以大魚的積木數不會比小魚多）
 BIG = scale(BASE, 2, 4)
 
 
