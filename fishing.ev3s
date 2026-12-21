@@ -57,18 +57,19 @@ while timer(1) < 60:
             fh = 1
             ft = timer(1) + 6 - fp
             sound.tone(440, 0.1, wait=False)
-            # 魚上鉤：馬達一直往上勾的方向轉，把魚鉤往上拉
-            motor.A.on(-15)
         elif touch(4).pressed and abs(fx - 148) < 20 and abs(fy - y2) < 20:
             fh = 2
             ft = timer(1) + 6 - fp
             sound.tone(440, 0.1, wait=False)
-            # 魚上鉤：馬達一直往上勾的方向轉，把魚鉤往上拉
-            motor.D.on(-15)
     elif fh == 1:
         # 釣到魚
         fx = 30
         fy = y1
+        # 魚一直往下拉，拉到底就不再轉
+        if y1 < 120:
+            motor.A.on(15)
+        else:
+            motor.A.coast()
         if y1 <= 12:
             s1 = s1 + fp
             sound.tone(880, 0.2, wait=False)
@@ -78,6 +79,11 @@ while timer(1) < 60:
     else:
         fx = 148
         fy = y2
+        # 魚一直往下拉，拉到底就不再轉
+        if y2 < 120:
+            motor.D.on(15)
+        else:
+            motor.D.coast()
         if y2 <= 12:
             s2 = s2 + fp
             sound.tone(880, 0.2, wait=False)
