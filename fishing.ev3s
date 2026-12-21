@@ -65,7 +65,7 @@ while timer(1) < 60:
         # 釣到魚
         fx = 30
         fy = y1
-        # 魚一直往下拉，拉到底就不再轉
+        # P1魚拉力
         if y1 < 120:
             motor.A.on(15)
         else:
@@ -79,7 +79,7 @@ while timer(1) < 60:
     else:
         fx = 148
         fy = y2
-        # 魚一直往下拉，拉到底就不再轉
+        # P2魚拉力
         if y2 < 120:
             motor.D.on(15)
         else:
@@ -91,7 +91,7 @@ while timer(1) < 60:
             fh = 0
             fx = 999
     if fh > 0 and timer(1) > ft:
-        # 魚逃走：兩顆馬達都放開（放開不會影響沒被拉的那顆）
+        # 魚逃走
         motor.A.coast()
         motor.D.coast()
         sound.tone(200, 0.2, wait=False)
